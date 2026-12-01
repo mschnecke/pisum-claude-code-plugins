@@ -10,7 +10,7 @@ A Claude Code plugin marketplace named `pisum`, hosted on GitHub at `mschnecke/p
 - `<plugin>/` — each plugin is a top-level directory next to `.claude-plugin/`, referenced from the catalog by a relative `source` (e.g. `"./pisum"`).
 - `<plugin>/.claude-plugin/plugin.json` — the plugin's own manifest.
 
-Currently there is one plugin, `pisum`, which provides an OpenSpec skill for exploring GitLab issues under `skills/` (invoked as `/pisum:<name>`).
+Currently there is one plugin, `pisum`, which provides skills for creating GitLab issues, exploring them with OpenSpec and breaking plans into GitLab or GitHub tickets under `skills/` (invoked as `/pisum:<name>`).
 
 ## Plugin layout
 

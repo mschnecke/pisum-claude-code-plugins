@@ -15,9 +15,13 @@ Add the marketplace, then install a plugin from it:
 
 | Plugin  | Version | Description                   |
 | ------- | ------- | ----------------------------- |
-| `pisum` | 4.0.0   | Pisum plugin for Claude Code. |
+| `pisum` | 4.1.0   | Pisum plugin for Claude Code. |
 
 ## Version history
+
+### 3.1.0 — 2026-12-01
+
+- `pisum` 4.1.0: Added the `glab-create-issue` skill, invoked as `/pisum:glab-create-issue`, which creates a GitLab issue from the project's own issue template. Added the `openspec-to-tickets` skill, invoked as `/pisum:openspec-to-tickets`. It breaks a plan or issue into a main ticket and blocking-linked sub-tickets on GitLab or GitHub, with a branch, a draft MR/PR and, for each sub-ticket, an OpenSpec proposal.
 
 ### 3.0.0 — 2026-11-19
 
