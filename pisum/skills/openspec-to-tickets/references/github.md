@@ -1,6 +1,6 @@
 # GitHub commands
 
-The main ticket is an **issue**, each sub-ticket a native **sub-issue** of it. Write every body to a
+The main ticket and every slice ticket are **issues**, never sub-issues. Write every body to a
 `.md` file in the system temp directory with the Write tool and pass the file; delete it when the
 step is done. `<main>` and `<n>` are issue numbers.
 
@@ -18,8 +18,10 @@ and a title without a closing keyword close nothing, so there is no auto-close w
 ## Reading a source issue
 
 ```bash
-gh issue view <n> --json number,title,body,state,url,comments,labels,parent,subIssues,blockedBy
+gh issue view <n> --json number,title,body,state,url,comments,labels,subIssues,blockedBy
 ```
+
+`subIssues` are the existing child tickets.
 
 An issue URL is usable only when its `owner/repo` equals `nameWithOwner`.
 
@@ -44,22 +46,21 @@ checklist.
 gh issue create --title "<title>" --body-file <file>
 ```
 
-## Sub-ticket
+## Slice ticket
 
 ```bash
-gh issue create --title "<title>" --body-file <file> --parent <main> --blocked-by <blocker>,<blocker>
+gh issue create --title "<title>" --body-file <file> --blocked-by <blocker>,<blocker>
 ```
 
-Leave out `--blocked-by` for a sub-ticket without blockers.
+Leave out `--blocked-by` for a slice ticket without blockers.
 
 ## Read-back of a ticket
 
 ```bash
-gh issue view <n> --json number,title,url,body,parent,blockedBy
+gh issue view <n> --json number,title,url,body,blockedBy
 ```
 
-The title and body are the approved ones, `parent` is `<main>`, and `blockedBy` holds every blocker.
-A missing `parent` is a failed write.
+The title and body are the approved ones, and `blockedBy` holds every blocker.
 
 ## Blocking link
 
@@ -89,7 +90,7 @@ gh api --method PATCH "repos/{owner}/{repo}/issues/comments/<comment-id>" -F bod
 ## Draft PR
 
 GitHub refuses a PR whose branch has no commits beyond its base. Give every branch that has none one
-empty commit before pushing it: `git commit --allow-empty -m "Start work on #<n>"`. A sub-branch
+empty commit before pushing it: `git commit --allow-empty -m "Start work on #<n>"`. A slice branch
 starts at the feature branch's head, so each one needs its own. Squash merging drops the commit.
 
 ```bash
@@ -106,6 +107,11 @@ read back again; if it still is not, run `gh pr close <pr>` and treat it as a fa
 
 | Item | Lookup |
 | --- | --- |
-| Sub-tickets | `gh issue view <main> --json subIssues` |
+| Slice tickets without a number | the title search below |
 | Links | `gh issue view <n> --json blockedBy`, or the `Blocked by:` line |
 | PR | `gh pr list --head <branch> --state all --json number,title,state,isDraft,baseRefName,url` |
+
+```bash
+gh issue list --state all --limit 100 --search '"<title>" in:title' --json number,title,state,url \
+  | jq --arg t "<title>" '[.[] | select(.title == $t)]'
+```

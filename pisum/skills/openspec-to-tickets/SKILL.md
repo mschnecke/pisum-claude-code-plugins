@@ -1,14 +1,17 @@
 ---
 name: openspec-to-tickets
-description: Break a plan, an issue or the conversation into a main ticket and blocking-linked tracer-bullet sub-tickets, with a branch, a draft MR/PR and an OpenSpec proposal for each.
+description: Break a plan, an issue or the conversation into a main ticket and blocking-linked tracer-bullet slice tickets, with a branch, a draft MR/PR and an OpenSpec proposal for each.
 argument-hint: '[plan-or-spec-file | issue]'
 disable-model-invocation: true
 ---
 
 # OpenSpec to tickets
 
-Turn a plan into one **main ticket** and **tracer-bullet** sub-tickets with **blocking edges**. Give
-each ticket a branch and a draft MR/PR, and put an OpenSpec proposal on every sub-ticket branch.
+Turn a plan into one **main ticket** and **tracer-bullet** slice tickets with **blocking edges**. Give
+each ticket a branch and a draft MR/PR, and put an OpenSpec proposal on every slice branch.
+
+Slice tickets are ordinary, independent issues. Never create them as Tasks, sub-issues or children of
+the main ticket.
 
 There is **one approval**, in Step 6. Before it, create nothing: no ticket, branch, MR/PR or commit.
 After it, run to the end and ask only where a step says so.
@@ -58,28 +61,28 @@ touches is named with its real modules.
 
 ## Step 4: Draft the breakdown
 
-Draft the main ticket and its sub-tickets:
+Draft the main ticket and its slice tickets:
 
-- **Tracer bullet.** Each sub-ticket is a narrow but *complete* path through every affected layer
+- **Tracer bullet.** Each slice ticket is a narrow but *complete* path through every affected layer
   (schema, API, UI, tests). It is verifiable on its own and fits one fresh context window.
-- **Prefactoring first**, in its own sub-ticket that blocks the ones it makes easy.
+- **Prefactoring first**, in its own slice ticket that blocks the ones it makes easy.
 - **Wide refactor → expand–contract.** When one mechanical change would break call sites across the
   codebase: an *expand* step adds the new form beside the old, *migrate* batches are blocked by it,
   and a *contract* step, blocked by every batch, deletes the old form.
-- **Unique titles.** A continued run matches sub-tickets by title.
-- **Blocking edges.** Each sub-ticket names the sub-tickets that must be completed before it can
-  start, or "none". Parallel sub-tickets that would change the same OpenSpec requirement get an edge
+- **Unique titles.** A continued run may have to find slice tickets by title.
+- **Blocking edges.** Each slice ticket names the slice tickets that must be completed before it can
+  start, or "none". Parallel slice tickets that would change the same OpenSpec requirement get an edge
   or are merged.
 
-Done when every part of the plan is in a sub-ticket or listed as out of scope, and the sub-tickets
+Done when every part of the plan is in a slice ticket or listed as out of scope, and the slice tickets
 can be put in an order with every blocker before what it blocks. Resolve a **cycle** with the user
 before going on.
 
 ## Step 5: Quiz the user
 
-Show the breakdown as a numbered list in that order. For each sub-ticket: title, what it delivers,
+Show the breakdown as a numbered list in that order. For each slice ticket: title, what it delivers,
 blocked by. Ask whether the granularity is right, whether each edge really gates its ticket, and what
-to merge or split. When the main ticket is an existing issue that already has sub-tickets, ask how
+to merge or split. When the main ticket is an existing issue that already has child tickets, ask how
 they belong to the breakdown.
 
 Iterate until the user approves the breakdown.
@@ -91,9 +94,9 @@ Write the full ticket bodies by the reference's *Ticket bodies*. Check for an ex
 
 - the full title and body of every ticket to be created;
 - every branch with its base, and every MR/PR with its title and target, all as drafts;
-- every sub-ticket that gets an OpenSpec proposal;
+- every slice ticket that gets an OpenSpec proposal;
 - an existing feature branch: that it is reused, its own commits, which of them are **unpushed** (they
-  become visible and part of every sub-branch), and how far it is behind the default branch;
+  become visible and part of every slice branch), and how far it is behind the default branch;
 - the number of branches that receive a push (each push may start CI);
 - the warnings from Step 1;
 - that the approval covers the whole run, including the proposals, commits and pushes.
@@ -126,9 +129,11 @@ characters.
 ## Step 7: Publish the tickets
 
 1. **Main ticket.** Create it unless the source is an existing issue. Done when its read-back matches.
-2. **Breakdown comment.** Post it on the main ticket in the format below, *before any sub-ticket*.
+2. **Breakdown comment.** Post it on the main ticket in the format below, *before any slice ticket*.
    Done when the *find* command returns exactly this comment.
-3. **Sub-tickets**, blockers first, with their parent. Done when every sub-ticket's read-back matches.
+3. **Slice tickets**, blockers first. Right after creating each one, replace `pending` in its `Ticket:`
+   line of the breakdown comment with its number. Done when every slice ticket's read-back matches and
+   the comment, read back, holds every number.
 4. **Blocking links.** Set and read back every edge. Done when each edge is either natively blocking
    or written as a "Blocked by" line and noted for the report.
 
@@ -137,14 +142,18 @@ characters.
 
 ### 1. <title>
 
+- Ticket: pending
 - Delivers: <what it delivers>
 - Blocked by: none
 
 ### 2. <title>
 
+- Ticket: pending
 - Delivers: <what it delivers>
 - Blocked by: 1
 ```
+
+`Blocked by` holds the numbers of this list; `Ticket` becomes `#<slice-id>`.
 
 Tickets, comments, MRs and PRs carry no AI attribution and no session link.
 
@@ -164,25 +173,26 @@ commit, make it before the push.
    same commit.
 2. **Its draft MR/PR** into the default branch. Done when the read-back shows a draft with the right
    title and target.
-3. **Each sub-branch**, from the *feature branch*, whatever blocks the ticket:
+3. **Each slice branch**, from the *feature branch*, whatever blocks the ticket:
 
    ```bash
-   git switch --no-track -c feature/<sub-id>-<slug> feature/<main-id>-<slug>
-   git push -u origin feature/<sub-id>-<slug>
+   git switch --no-track -c feature/<slice-id>-<slug> feature/<main-id>-<slug>
+   git push -u origin feature/<slice-id>-<slug>
    ```
 
-4. **Its draft MR/PR** into the *feature branch*. Done when every sub-ticket's read-back shows a draft
-   with the right title and target.
+4. **Its draft MR/PR** into the *feature branch*. Its title is the ticket title, without "Resolve" or
+   another closing keyword. Done when every slice ticket's read-back shows a draft with the right title
+   and target.
 
 Every MR/PR is created as a draft and stays one. When drafts are not available, that is a failed
 write. MR/PR descriptions hold only the ticket reference, with no closing keyword and no
 implementation summary.
 
-## Step 9: Propose on every sub-branch
+## Step 9: Propose on every slice branch
 
-For each sub-ticket, blockers first:
+For each slice ticket, blockers first:
 
-1. `git switch <sub-branch>`.
+1. `git switch <slice-branch>`.
 2. **Read the blockers' proposals**, direct and indirect, from their branches:
 
    ```bash
@@ -190,8 +200,8 @@ For each sub-ticket, blockers first:
    git show origin/<blocker-branch>:<path>
    ```
 
-3. **Invoke `openspec-propose`** with the sub-ticket (title, body, URL) as the request, a change name
-   no other sub-branch uses, and these rules:
+3. **Invoke `openspec-propose`** with the slice ticket (title, body, URL) as the request, a change name
+   no other slice branch uses, and these rules:
    - Write the delta **as if the blockers' changes were already archived**. A requirement that a
      blocker adds or modifies is changed with a MODIFIED requirement that starts from the blocker's
      full text. The blockers' files are not copied, and requirements that stay the same are not
@@ -204,14 +214,14 @@ For each sub-ticket, blockers first:
    Where these rules differ from the artifact instructions of OpenSpec, these rules win.
 
    A question that would change the scope goes to the user; after the answer, go on with this
-   sub-ticket and the remaining ones. `openspec-propose` ends with "stop and wait": here that ends the
-   planning of *this sub-ticket*. The approval in Step 6 covers the next one. Nothing is implemented.
+   slice ticket and the remaining ones. `openspec-propose` ends with "stop and wait": here that ends the
+   planning of *this slice ticket*. The approval in Step 6 covers the next one. Nothing is implemented.
 4. **Validate.** `openspec validate <change> --strict` passes; otherwise fix the artifacts and
    validate again. Read its messages too: one saying that archiving would refuse the delta is accepted
    only when a blocker's proposal provides the missing spec or requirement. Otherwise fix the delta.
 5. **Check for an overlap.** Compare the delta's requirements with those of every existing proposal of
-   this breakdown. When this sub-ticket changes a requirement that a sub-ticket also changes which does not
-   block it, directly or indirectly, **ask** before committing. On a yes, this sub-ticket is the
+   this breakdown. When this slice ticket changes a requirement that a slice ticket also changes which does not
+   block it, directly or indirectly, **ask** before committing. On a yes, this slice ticket is the
    blocked one: set and read back the link, update the breakdown comment, and go back to 2. On a no,
    settle with the user how to go on.
 6. **Commit and push.** `git status --porcelain --untracked-files=all` lists only files under
@@ -219,24 +229,25 @@ For each sub-ticket, blockers first:
 
    ```bash
    git add openspec/changes/<change>
-   git commit -m "Propose <change> for #<sub-id>"
+   git commit -m "Propose <change> for #<slice-id>"
    git push
    ```
 
    The message has no closing keyword.
 
-A sub-ticket is done when `git diff --name-only origin/<feature-branch>...origin/<sub-branch>` lists
-only files of its one new change. The step is done when that holds for every sub-ticket.
+A slice ticket is done when `git diff --name-only origin/<feature-branch>...origin/<slice-branch>` lists
+only files of its one new change. The step is done when that holds for every slice ticket.
 
 ## Step 10: Report
 
 `git switch <feature-branch>`, then report:
 
 - per ticket: URL, blockers, branch, MR/PR URL, OpenSpec change;
-- the sub-tickets that **can start now** (no blockers);
+- the slice tickets that **can start now** (no blockers);
 - the **archive order** of the changes: blockers first, because archiving a blocked change early is
   refused or loses the blocker's text, and strict validation does not catch it;
-- for a blocked sub-ticket: update its branch from the feature branch once its blockers are merged;
+- for a blocked slice ticket: update its branch from the feature branch once its blockers are merged;
+- that merging a slice MR/PR does not close its ticket: close it by hand after the merge;
 - edges without a native link, reused MRs/PRs that are no longer drafts, corrected labels, and any
   other deviation.
 
@@ -245,16 +256,18 @@ only files of its one new change. The step is done when that holds for every sub
 The breakdown is the one in the comment; nothing is split again. With several matching comments, ask
 which one counts.
 
-1. Match existing sub-tickets to the breakdown by title. An existing sub-ticket that matches no title
-   → ask how it belongs to the breakdown.
+1. Match existing slice tickets to the breakdown by the `Ticket:` line. Where it is `pending` or missing
+   (comments from version 4.1.0), search by the exact title, leaving out the main ticket. One hit → it
+   is reused: the preview names it as found by title, and after the approval its number goes into the
+   comment. Several hits → ask. Reused tickets that are children of the main ticket stay so.
 2. Look up what exists, by the reference's *Lookups for continuing*:
    - links; a "Blocked by" line counts as an existing edge;
-   - branches: `feature/<id>-*`, local and remote, judged by the table in Step 6. For a sub-branch, read
+   - branches: `feature/<id>-*`, local and remote, judged by the table in Step 6. For a slice branch, read
      the feature branch wherever the table says `origin/<default>` or default branch;
    - MRs/PRs by source branch. Open ones are reused in the state they are in, also when no longer a
      draft. A merged one means that the ticket is finished: skip it. A closed one → ask;
-   - proposals: the change that `git diff --name-only <feature-branch>...<sub-branch> -- openspec/changes`
-     lists, on the local or the remote sub-branch. One that does not pass strict validation is finished
+   - proposals: the change that `git diff --name-only <feature-branch>...<slice-branch> -- openspec/changes`
+     lists, on the local or the remote slice branch. One that does not pass strict validation is finished
      in Step 9. A local commit that is not pushed counts and is listed in the preview.
 3. Write the missing ticket bodies again from the comment and the source, then run Step 6. Its preview
    also names the **breakdown comment's author**, because others can comment too, and lists what is

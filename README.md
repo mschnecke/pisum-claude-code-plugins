@@ -15,9 +15,13 @@ Add the marketplace, then install a plugin from it:
 
 | Plugin  | Version | Description                   |
 | ------- | ------- | ----------------------------- |
-| `pisum` | 4.1.0   | Pisum plugin for Claude Code. |
+| `pisum` | 5.0.0   | Pisum plugin for Claude Code. |
 
 ## Version history
+
+### 4.0.0 — 2026-12-17
+
+- `pisum` 5.0.0: The `openspec-to-tickets` skill now creates independent, blocking-linked issues instead of sub-tickets (GitLab Tasks, GitHub sub-issues). On GitLab, MRs into the feature branch no longer have "Resolve" in the title, so merging them does not close their tickets; close those by hand. The breakdown comment records each ticket's number, and breakdowns started with 4.1.0 can still be continued.
 
 ### 3.1.0 — 2026-12-01
 
